@@ -1,6 +1,9 @@
 ---
 name: brownfield-workflow
 description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更或系统迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
+metadata:
+  display_name: Brownfield 研发工作流
+  display_description: 面向历史项目的 AI Coding 工程化工作流总入口：任务分级、按 Level 自动路由阶段指令、规范加载、非退化基线与门禁、Checkpoint 恢复。
 agent_created: true
 ---
 

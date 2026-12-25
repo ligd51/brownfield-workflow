@@ -20,6 +20,19 @@ brownfield-workflow/     唯一入口（单 skill 包），48 文件
 
 CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中两处 `TODO`（默认 `exit 1`）。
 
+## 跨平台安装
+
+遵循开放 Agent Skills 标准（`SKILL.md` + `name`/`description`），同一个包可直接装进多数智能体。
+
+| 平台 | 安装 |
+|---|---|
+| Codex / OpenCode / Trae / Cursor / Claude Code | 仓库公开后 `npx skills add <owner>/<repo> --skill brownfield-workflow -y`；`-a codex`、`-a opencode` 指定单个，`-g` 装到用户级 |
+| 手动复制 | Codex：`.agents/skills/` 或 `~/.agents/skills/`；OpenCode：`.opencode/skills/` 或 `~/.config/opencode/skills/`；Trae：`~/.trae/skills/`（国内版 `~/.trae-cn/skills/`） |
+| Trae / TRAE Work | 设置 › 技能与指令，上传 `brownfield-workflow-doubao.zip` |
+| 豆包开放平台 | `open.doubao.com` 控制台 → 创建技能 → 选发布范围 → 上传 `brownfield-workflow-doubao.zip` → 提交审核 |
+
+豆包独立技能要求 `SKILL.md` 在 ZIP 根目录且 frontmatter 带 `metadata.display_name`/`display_description`（已内置）；公开上架需企业资质认证，技能名全平台唯一。豆包侧 6 个 Python 脚本是随包辅助资源，门禁能否实际执行取决于宿主本地运行时或「插件 + CLI 连接器」。
+
 ## 使用
 
 在输入框输入 `/` 选择 `brownfield-workflow`（**唯一入口**），随后填写自然语言需求和项目路径；也可直接描述需求，由 `description` 自动匹配触发。`SKILL.md` 按启动检查与 `Level` 自动逐份加载 `references/stage-*.md`（接管产物缺失先加载 `stage-onboarding.md`；L1 加载 `stage-implement.md`；L2+ 按 change → implement → deliver 顺序），**无需手动选择阶段**。
