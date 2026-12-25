@@ -1,0 +1,6 @@
+{
+  "checks": {},
+  "regression": {
+    "performance_tolerance_pct": 10
+  }
+}

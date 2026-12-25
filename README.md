@@ -1,0 +1,69 @@
+# Brownfield AI Coding Skills
+
+面向历史项目的 AI Coding 工程化工作流：让每次变更可执行、可验证、可恢复。本目录可直接作为 git 仓库根上传。
+
+## 结构
+
+```
+brownfield-workflow/     主入口（SSOT），44 文件
+├── SKILL.md            铁律、启动检查、分级路由、十阶段、降级路径
+├── references/         5 份细节文档
+├── scripts/            6 个确定性脚本
+└── assets/             32 个模板（规范/文档/OpenSpec/CI）
+brownfield-onboarding/   P01–P03 首次接管
+brownfield-change/       P04–P06 分级、影响分析、增量规格
+brownfield-implement/    P07 隔离开发与 Checkpoint
+brownfield-deliver/      P08–P10 验证、交付、沉淀
+```
+
+48 个 skill 文件 = 5 × `SKILL.md` + 5 references + 6 scripts + 32 assets。
+
+## 安装
+
+复制到 `~/.workbuddy/skills/`（用户级）或目标项目的 `.workbuddy/skills/`（项目级）。**5 个目录必须同级**：阶段 skill 通过 `../brownfield-workflow/` 引用共享资源，单独复制某一个会失效。
+
+CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中两处 `TODO`（默认 `exit 1`）。
+
+## 命令约定
+
+`BROWNFIELD_SCRIPTS` = 主 skill 的 `scripts/` 绝对路径，`PROJECT_ROOT` = 目标项目根。所有脚本带 `--root "$PROJECT_ROOT"`，不要 `cd` 进 skill 目录。
+
+## 脚本（退出码即门禁）
+
+| 脚本 | 作用 | 退出码 |
+|---|---|---|
+| `load_rules.py` | 发现 L3/L2 规范、`--paths` 过滤、继承去重、冲突、带指纹的报告 | 0 / 2 |
+| `grade_task.py` | 算 `Level=max(C,R)`；`--rules-report` 必填并重算自校验；无已批准规范抬到 ≥R2 | 0 / 2 |
+| `init_layout.py` | 幂等生成 19 目录 + 27 模板，不覆盖已有文件，支持 `--dry-run` | 0 / 2 |
+| `capture_baseline.py` | 采集结构化基线，自动探测多语言命令，稳定化输出摘要 | 0 / 2 |
+| `check_regression.py` | 比对失败用例/错误位置/指标容差，`--out` 产出 gate 证据 | **0 通过 / 1 退化 / 2 错误** |
+| `checkpoint.py` | `worktree` / `commit` / `list` / `restore`；`--gate-passed` 必配 `--gate-evidence` | 0 / 1 / 2 |
+
+`unknown` 不视为通过；Worktree 与 Checkpoint 状态写在仓库兄弟目录，保持工作树干净。细节见 `brownfield-workflow/SKILL.md` 与 `references/`。
+
+## 首次接入最小命令
+
+```
+python "$BROWNFIELD_SCRIPTS/load_rules.py" --root "$PROJECT_ROOT" --out .brownfield/rules-report.json
+python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C2 -r R2 --root "$PROJECT_ROOT" \
+    --rules-report "$PROJECT_ROOT/.brownfield/rules-report.json" --json
+python "$BROWNFIELD_SCRIPTS/init_layout.py" --root "$PROJECT_ROOT" --dry-run
+python "$BROWNFIELD_SCRIPTS/init_layout.py" --root "$PROJECT_ROOT"
+python "$BROWNFIELD_SCRIPTS/capture_baseline.py" --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
+python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" worktree --name <change-name>
+python "$BROWNFIELD_SCRIPTS/capture_baseline.py" --root "$PROJECT_ROOT" --out .brownfield/baseline-vN.json
+python "$BROWNFIELD_SCRIPTS/check_regression.py" -b "$PROJECT_ROOT/.brownfield/baseline-v0.json" \
+    -a "$PROJECT_ROOT/.brownfield/baseline-vN.json" --out .brownfield/gates/vN.json
+python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" commit \
+    --label "V1 ..." --gate-passed --gate-evidence .brownfield/gates/vN.json
+```
+
+生成的规范文件带 `[待确认]`，需人工批准；未批准时风险自动抬到 ≥R2。外部工具（OpenSpec 等）缺失不阻塞流程。
+
+## 验证
+
+```
+python -m py_compile brownfield-workflow/scripts/*.py
+```
+
+`quick_validate.py` / `package_skill.py` 属 WorkBuddy 内置 skill-creator，不在本目录内。
