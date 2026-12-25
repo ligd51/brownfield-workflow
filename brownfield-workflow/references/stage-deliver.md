@@ -17,7 +17,7 @@ python "$BROWNFIELD_SCRIPTS/check_regression.py" \
     --after "$PROJECT_ROOT/.brownfield/baseline-final.json" --out .brownfield/gates/final.json
 ```
 
-3. 独立代码审查（`requesting-code-review` / `/review` / `code-review-and-quality`）。不只判断新增代码是否正确，还需检查八个方向：需求一致性、范围一致性、架构一致性、行为兼容性、接口兼容性、数据安全、测试充分性、可维护性。
+3. 独立代码审查（`requesting-code-review` / `/review` / `code-review-and-quality`）。不只判断新增代码是否正确，还需检查八个方向：需求一致性、范围一致性、架构一致性、行为兼容性、接口兼容性、数据安全、测试充分性、可维护性。若审查出现 `[阻断]` 项，按 `references/bounded-review-loop.md` 走**有界**「审查 → 修复 → 再审查」循环：默认 ≤3 轮、每轮对修复 diff 与全部阻断项复审查、`check_regression.py` 过门禁、一行一轮记入 `docs/change/review-loop-log.md`；达到上限或 stall 输出阻塞清单交人工，不输出假完成宣告。
 4. Web 应用执行真实用户路径测试（`/qa-only`、`/qa`、`browser-testing-with-devtools`）；按需 `performance-optimization`、`security-and-hardening`、`accessibility-engineering`。
 5. 建立**全局规则自动驳回机制**：把可自动验证的约束转成 Git Hooks / 测试 / CI 规则，配合分支保护与必需状态检查。模板见 `assets/ci/`。
 
@@ -57,7 +57,7 @@ Skills 负责指导 AI 正确工作，确定性程序负责验证 AI 的工作�
 
 3. 形成闭环：研发出现问题 → 根因分析 → 方案验证 → `ce-compound` → 更新工程知识 → 更新 Rules/Skills/Workflow → 补充 Tests/Hooks/CI → 下一轮研发自动复用。
 
-新确认的模块约束写回 `.claude/rules/`、全局约束写回 `AGENTS.md` 后，用 `load_rules.py` 复核生效范围；下一轮启动检查才会真正读到它们（见 `references/rules-loading.md`）。
+新确认的模块约束写回 `.claude/rules/`、全局约束写回 `AGENTS.md` 后，用 `load_rules.py` 复核生效范围；下一轮启动检查才会真正读到它们（见 `references/rules-loading.md`）。上下文升级链、ADR、`fingerprint` 绑定与过期项回 `unknowns.md` 重判的保鲜动作见 `references/context-engineering-workflow.md` §3——**写进文件不等于被读到**，这也是「固化」类流程的验收点。
 
 真正有价值的经验沉淀，不只是生成更多文档，而是**减少后续重复问题的发生**。
 

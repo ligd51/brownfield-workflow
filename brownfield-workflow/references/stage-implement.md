@@ -37,6 +37,8 @@ python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" worktree --nam
 
 闭环中的「检查全局工程规则」= 核对 `load_rules.py` 报告的 `loaded` / `conflicts` / `minimum_baseline`，不凭记忆；改动路径变化时用 `--paths` 重跑（见 `references/rules-loading.md`）。
 
+局部修复若出现审查阻断项，按 `references/bounded-review-loop.md` 走**有界**「审查 → 修复 → 再审查」循环（默认 ≤3 轮、每轮留证到 `docs/change/review-loop-log.md`、门禁失败即 `restore`）；它只是本阶段验证子过程，不新增编排器。无测试区域先按 `references/characterization-testing.md` 建特征测试网。
+
 确定性门禁（推荐每个 Task 执行一次）：
 
 ```
@@ -75,4 +77,4 @@ python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" restore --labe
 
 ## 门禁
 
-全部任务通过各自验收标准；`check_regression.py` 通过；无未经批准的额外修改；Checkpoint 链完整可追溯。之后加载 `references/stage-deliver.md`（P08）。
+全部任务通过各自验收标准；`check_regression.py` 通过；无未经批准的额外修改；Checkpoint 链完整可追溯。若本阶段走过有界修复循环，还需满足 `references/bounded-review-loop.md` 的收敛判据四项并完成 `docs/change/review-loop-log.md` 留证。之后加载 `references/stage-deliver.md`（P08）。

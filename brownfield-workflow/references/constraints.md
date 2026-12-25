@@ -61,6 +61,11 @@
 | 凭 AI 宣称完成就交付 | 规格与实现漂移 | 六级验证 + 独立审查 + `/opsx:verify` |
 | 经验沉淀只写文档 | 同样问题反复发生 | 优先落到 Tests / Hooks / CI / Rules / Skills |
 | 每次任务重新分析整个仓库 | 上下文浪费 | 首次接管后只读相关上下文 |
+| AI 凭 README 自动生成「项目约定」并直接执行 | 编造权威、掩盖隐性约束 | 事实候选 + 人确认 + 验证生效（见 `references/context-engineering-workflow.md` §1） |
+| `AGENTS.md` 堆成百科 / 写进文件不重跑发现脚本 | 被截断、冲突、实际没被加载 | 短根指针 + 按需 docs 树 + 重跑 `load_rules.py` |
+| 特征测试没「故意埋 bug 验网」就相信全绿 | 测试什么也没保护 | 四阶段闭环（见 `references/characterization-testing.md` §1.4） |
+| 架构只写文档不落可执行检查 | 图腐烂、边界靠自觉 | fitness function 落 L1（见 `references/context-engineering-workflow.md` §2.5） |
+| 无上限 / 无完成宣告的「审查-修复」自动循环 | 无限跑、越修越烂、掩盖退化 | 有界循环 + 收敛判据 + 人工升级（见 `references/bounded-review-loop.md`） |
 
 ## 5. 五项增强能力对照
 

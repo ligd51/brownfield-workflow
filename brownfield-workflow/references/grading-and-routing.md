@@ -107,3 +107,5 @@ deprecation-and-migration → 技术方案设计 → 兼容性与迁移方案
 ## 5. 编排器唯一性
 
 常规任务使用 Superpowers；长周期复杂任务可用 GSD Core；OpenSpec 主要承担需求规格与变更记录。**不要同时启动多个完整工作流，让它们重复规划、拆解和调度相同任务。**
+
+按需加载的专项规范 / 专项工作流（见 `SKILL.md` 的「专项加载」表）属于**当前阶段内的规范与证据清单**，不改变本文件的 C/R 判定、`Level = max(Complexity, Risk)`、`ROUTES` / `stage_docs` / `artifacts`，也不构成第二套编排器。

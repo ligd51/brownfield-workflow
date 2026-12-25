@@ -1,6 +1,6 @@
 ---
 name: brownfield-workflow
-description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更、系统迁移，或新建表、历史表增删字段、索引与 SQL 优化、数据回填迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
+description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更、系统迁移，或新建表、历史表增删字段、索引与 SQL 优化、数据回填迁移，或需要为存量项目写真实 AGENTS.md 规范、还原架构与写 ADR、固化工程上下文、给无测试代码补特征测试、走审查-修复-再审查有界循环，且需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
 metadata:
   display_name: Brownfield 研发工作流
   display_description: 面向历史项目的 AI Coding 工程化工作流总入口：任务分级、按 Level 自动路由阶段指令、规范加载、非退化基线与门禁、Checkpoint 恢复。
@@ -22,6 +22,8 @@ agent_created: true
 - 需要判断「该走完整流程还是轻量流程」
 - 需要阻止 AI 破坏公共 API、核心架构、既有安全约束或已有功能
 - 需要新建表、给历史表增删字段、加/删索引、数据回填或改写慢查询 SQL
+- 需要为存量项目写一份真实 `AGENTS.md`、还原架构/写 ADR、固化并保鲜工程上下文
+- 需要给无测试的历史代码补特征测试，或让审查发现的问题走有界修复循环
 
 不适用于全新项目从零搭建（Greenfield）。
 
@@ -81,7 +83,17 @@ python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C1 -r R3 --root "$PROJECT_ROOT" \
 
 L2 及以上必须按 `references/grading-and-routing.md` 中的专项 Workflow（A–E）选择能力组合，不得每次重新生成 PRD、架构文档和完整实施计划。
 
-**专项加载（按需，不改上面的阶段顺序）**：涉及数据库/SQL/索引/字段增删/数据迁移时，在 P05 加载 `references/database-changes.md`；当配置与特性开关、契约兼容与弃用、并发幂等与缓存一致性、可观测性与回退阈值、依赖供应链、时间/编码/精度语义**构成本次变更的主要风险或需要专项评审**时，加载 `references/critical-engineering.md` 的相关小节。二者都是 Progressive Disclosure 的按需规范：**按当前 Task 相关性择一或只读相关小节，不得一次性把两份全灌进上下文**，不改变 `stage_docs`、Level 分级，也不新增阶段或脚本。
+**专项加载（按需，不改上面的阶段顺序、不改 `stage_docs`、不改 Level）**：`references/` 下除 4 份阶段指令外还有 2 份专项规范与 3 份专项工作流。全部遵守 Progressive Disclosure —— **按当前 Task 相关性择一或只读相关小节，不得一次全灌进上下文**。下表只列主要触发时机，完整挂点见各文档末尾的挂点表。
+
+| 触发条件 | 加载时机 | 文档 |
+|---|---|---|
+| 数据库/SQL/索引/字段增删/数据迁移 | P05 | `references/database-changes.md` |
+| 配置开关、契约兼容、并发幂等、可观测性、依赖供应链、时间/编码/精度构成主要风险 | P05 | `references/critical-engineering.md` 相关小节 |
+| 为存量项目写真实 `AGENTS.md`、架构还原与 ADR、上下文固化与保鲜 | P01/P02/P05/P10 | `references/context-engineering-workflow.md` 相关小节 |
+| 给无测试历史代码补特征测试、重构前锁行为 | P03 / P07 局部 | `references/characterization-testing.md` |
+| 独立审查后有阻断项需修复并复审查 | P07 / P08 | `references/bounded-review-loop.md` |
+
+3 份「专项工作流」只是**按需规范 + 证据清单**：不注册为独立 skill、不新增阶段或脚本、不改变 `grade_task.py` 的 `ROUTES` / `artifacts`，也不与铁律 2 的单一主执行编排器冲突。外部工具（Ralph Loop、Superpowers、ApprovalTests 等）缺失时按降级路径用自带脚本与 `assets/` 模板执行同一套流程。
 
 ## 三条主线 / 十个阶段
 
@@ -127,7 +139,7 @@ capture_baseline.py --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
 
 **加载协议**（分层、就近覆盖、相关性过滤、缺失降级、门禁联动）见 `references/rules-loading.md`；全局工程约束清单与反模式见 `references/constraints.md`；模板见 `assets/AGENTS.md.tpl`、`assets/CLAUDE.md.tpl`、`assets/rules/`。
 
-规范缺失是**隐性历史约束不可考的高风险信号**，不是「没有约束」：最低基线立即生效、风险自动抬升、骨架标 `[待确认]` 且**未确认骨架不计入已批准规范**（`load_rules.py` 的 `unconfirmed`），不得凭 README 臆造规范，也不得因此跳过基线与门禁。
+规范缺失是**隐性历史约束不可考的高风险信号**，不是「没有约束」：最低基线立即生效、风险自动抬升、骨架标 `[待确认]` 且**未确认骨架不计入已批准规范**（`load_rules.py` 的 `unconfirmed`），不得凭 README 臆造规范，也不得因此跳过基线与门禁。**写进文件不等于被读到**：为存量项目提取真实约定、批准并验证生效的流程见 `references/context-engineering-workflow.md` §1；架构决策记录与可执行架构约束见 §2；上下文保鲜见 §3。
 
 ## 资源索引
 
@@ -138,6 +150,9 @@ capture_baseline.py --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
 - `references/rules-loading.md` — 规范加载协议与规范缺失时的降级策略
 - `references/database-changes.md` — 新建表、历史表增删字段、索引/SQL 优化、迁移与回退、DB 门禁
 - `references/critical-engineering.md` — 配置/开关、契约兼容、并发幂等、缓存一致性、可观测性、依赖供应链、数据语义
+- `references/context-engineering-workflow.md` — 真实 `AGENTS.md` 事实提取、架构还原/ADR/fitness function、上下文固化与保鲜
+- `references/characterization-testing.md` — 特征测试四阶段（seam / oracle / 钉角落 / 埋 bug 验网）与门禁挂点
+- `references/bounded-review-loop.md` — 有界「审查 → 修复 → 再审查」循环、收敛判据与留证
 - `references/stage-onboarding.md` — P01–P03 首次接管（只分析，不改业务代码）
 - `references/stage-change.md` — P04–P06 分级、影响分析、增量规格
 - `references/stage-implement.md` — P07 隔离开发、门禁与 Checkpoint
@@ -146,6 +161,6 @@ capture_baseline.py --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
 
 ## 降级路径
 
-未安装 BMAD / OpenSpec / Superpowers / GStack 等外部项目时，不阻塞流程：用 `git log` / `blame` / `diff` 做代码演进分析，用 `assets/` 模板手工维护增量规格，用本 skill 的脚本完成基线与门禁。**工具缺失降低的是自动化程度，不是工程约束等级**——L3/L4 任务的审批、影响分析、回退计划仍然必须执行。
+未安装 BMAD / OpenSpec / Superpowers / GStack 等外部项目时，不阻塞流程：用 `git log` / `blame` / `diff` 做代码演进分析，用 `assets/` 模板手工维护增量规格，用本 skill 的脚本完成基线与门禁。**工具缺失降低的是自动化程度，不是工程约束等级**——L3/L4 任务的审批、影响分析、回退计划仍然必须执行。3 份专项工作流同样不依赖外部实现：无 ApprovalTests / Structurizr / Ralph Loop 等工具时，用自有脚本、`tests/characterization/` 与 `assets/docs/change/review-loop-log.md.tpl` 的留证表执行等价流程，门禁要求不降低。
 
 CI 模板要求脚本随仓库落地（项目级副本）且首次接管必须替换两处 TODO；`baseline-v0.json` 与 `config.json` 由 `git diff --exit-code` 保护，防止 PR 自改基线洗白退化。

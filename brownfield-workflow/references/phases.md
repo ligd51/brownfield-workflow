@@ -38,7 +38,7 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - Step 2 `api-and-interface-design` / `documentation-and-adrs` / `context-engineering`：还原接口契约与历史架构决策，重点记录无法从代码获得的信息（技术选型原因、业务限制、兼容性要求），建立分层工程上下文。
 - Step 3 建立三层工程规范（L1 Hooks/CI/Lint/Tests、L2 目录 Rules/AGENTS.md、L3 项目级 CLAUDE.md/AGENTS.md）。
 
-产物：`AGENTS.md`、`CLAUDE.md`、`docs/architecture/{system-overview,module-map,domain-model,data-flow,technical-debt}.md`、`api-contracts/`、`adr/`。
+产物：`AGENTS.md`、`CLAUDE.md`、`docs/architecture/{system-overview,module-map,technical-debt}.md`（`init_layout.py` 生成），`api-contracts/`、`adr/`（目录）。`domain-model.md`、`data-flow.md`、具体 ADR 与契约清单**只在能减少不确定性时按需补写**，不由脚本生成；ADR 模板见 `assets/docs/architecture/adr.md.tpl`。真实 `AGENTS.md` 的事实提取与「验证生效」流程、C4 视角与架构适应度函数见 `references/context-engineering-workflow.md` §1–§2。
 
 门禁：三层规范已建立；不重复记录代码中已明确存在的信息。文档不需机械全量生成，价值在于减少后续不确定性。
 
@@ -49,12 +49,13 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - Step 1 建立项目运行基线：Build、Type Check、Lint、Unit Test、Integration Test、E2E Test、API Contract、Performance、Security、Git。复用 `test-driven-development`、`ci-cd-and-automation`、`performance-optimization`、`security-and-hardening`、`git-workflow-and-versioning`、`/qa-only`、GitHub Actions。
 - Step 2 为无测试的历史代码补充 **Characterization Testing**：理解现有逻辑 → 收集代表性输入 → 记录当前输出 → 编写现有行为测试 → 确认在原始代码上通过 → 执行重构 → 重新运行相同测试。
   - 踩坑：现有行为不一定都是正确行为。若某历史行为本身是 Bug，需明确此次需求是否允许修正它。
+  - 完整四阶段（找 seam / 捕获 oracle / 钉住角落 / **故意埋 bug 验网**）、纯重构与有意行为变更的分叉、门禁证据清单见 `references/characterization-testing.md`。
 - Step 3 建立**非退化**质量门禁：不必修复全部历史问题，但必须防止新增问题。示例（非实际数据）：通过测试 126→132（增加）、失败测试 3→3（核对是否原有失败）、TypeScript 错误 5→7（存在退化）、Lint 错误 8→8（核对具体错误）、P95 延迟 150→180ms（评估性能退化）。
   - **真正的质量门禁不能只比较错误数量，还需比较具体失败用例、错误位置和测试环境。**
 
 产物：`docs/engineering/{testing-baseline,known-failures,performance-baseline,quality-gates}.md`、`tests/{characterization,unit,integration,e2e}/`、`.github/workflows/{ci.yml,regression.yml}`。
 
-门禁：基线可复现采集，`check_regression.py` 能在本仓库跑通并返回明确结论。
+门禁：基线可复现采集，`check_regression.py` 能在本仓库跑通并返回明确结论；无测试区域按 `references/characterization-testing.md` 完成四阶段闭环（含故意埋 bug 验网）与门禁证据清单，特征测试命令须在采 v0 前进入 `checks`，否则不得对该区域做重构或无测试覆盖的行为变更。
 
 ---
 
@@ -118,7 +119,7 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - 真实用户路径测试：`/qa-only`、`/qa`、`browser-testing-with-devtools`；专项按需 `performance-optimization`、`security-and-hardening`、`accessibility-engineering`。
 - 全局规则自动驳回：Hooks/CI 强制检查 → 违反则驳回 → 否则进入代码审查与合并；配合 GitHub 分支保护与必需状态检查。
 
-门禁：按风险选择的验证层级全部通过；独立审查无阻断项；CI 状态检查通过。DB / 配置 / 契约类变更还需完成数据对账、执行计划回归对比、发布后指标观察与回退阈值核对（见 `references/database-changes.md` §5、`references/critical-engineering.md` §4）。
+门禁：按风险选择的验证层级全部通过；独立审查无阻断项；CI 状态检查通过。审查有 `[阻断]` 项时按 `references/bounded-review-loop.md` 走有界「审查 → 修复 → 再审查」循环（≤3 轮、每轮复审查与留证、门禁失败即 `restore`），收敛判据四项全满足才算通过；达到上限或 stall 交人工升级，不得越过本门禁。DB / 配置 / 契约类变更还需完成数据对账、执行计划回归对比、发布后指标观察与回退阈值核对（见 `references/database-changes.md` §5、`references/critical-engineering.md` §4）。
 
 ### P09 版本交付与规格归档（DELIVERY & ARCHIVE）
 
@@ -138,5 +139,6 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - 经验 → 能力形式：复杂 Bug 解法→工程知识文档；模块开发限制→目录级 Rules；全局约束→AGENTS.md；可重复专业任务→Skills；AI 常遗漏步骤→Workflow；可自动判断的功能问题→自动化测试；可自动判断的规范问题→Lint/Hooks/CI；重要架构决策→ADR。
 - 复用 `documentation-and-adrs`、`context-engineering`、`writing-skills`、`bmad-project-context` 完成持续更新。
 - 闭环：研发出现问题 → 根因分析 → 方案验证 → `ce-compound` → 更新工程知识 → 更新 Rules/Skills/Workflow → 补充 Tests/Hooks/CI → 下一轮自动复用。
+- 上下文固化与保鲜（升级链、`fingerprint` 绑定、过期项回 `unknowns.md` 重判、写回后重跑 `load_rules.py` 验证生效）见 `references/context-engineering-workflow.md` §3；反复出现的审查阻断项按 `references/bounded-review-loop.md` §2 升级为 Tests / Hooks / CI / Rules。
 
 门禁：本次新增经验至少落入一种「运行时可判定」形式（Tests/Hooks/CI）或明确说明为何只能文档化。真正有价值的经验沉淀是减少后续重复问题，而非生成更多文档。

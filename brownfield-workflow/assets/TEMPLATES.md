@@ -17,7 +17,7 @@
 
 ## 接管与架构 [auto]
 
-`docs/onboarding/*.md.tpl`（5 个）、`docs/architecture/*.md.tpl`（3 个）→ P01–P02。
+`docs/onboarding/*.md.tpl`（5 个）、`docs/architecture/*.md.tpl`（3 个 [auto]；另有 1 个 [manual] ADR 模板见下）→ P01–P02。
 
 ## 基线与门禁 [auto]
 
@@ -25,7 +25,15 @@
 
 ## 变更分析 [auto]
 
-`docs/change/*.md.tpl`（5 个）→ P05 产物：change-impact / technical-design / regression-plan / rollback-plan / db-change-plan。最后一个在涉及数据库、字段、索引、回填、迁移或 SQL 改写时填写，规范见 `references/database-changes.md`；它不是规范文件，`load_rules.py` 不会加载它。
+`docs/change/*.md.tpl`（6 个）→ P05 产物：change-impact / technical-design / regression-plan / rollback-plan / db-change-plan / review-loop-log。`db-change-plan.md` 在涉及数据库、字段、索引、回填、迁移或 SQL 改写时填写，规范见 `references/database-changes.md`；`review-loop-log.md` 在 P07/P08 走「审查 → 修复 → 再审查」有界循环时一行一轮填写，规范见 `references/bounded-review-loop.md`。二者都不是规范文件，`load_rules.py` 不会加载它们。
+
+## 架构决策 [manual]
+
+| 模板 | 目标 | 阶段 |
+|---|---|---|
+| `docs/architecture/adr.md.tpl` | `docs/architecture/adr/NNNN-<主题>.md` | P02 / P10 |
+
+`init_layout.py` 只建 `docs/architecture/adr/` 目录，不生成 ADR 文件；按序号复制模板并手动填写 `{{PROJECT}}` / `{{DATE}}`、状态、背景、决策、后果与合规检查。`assets/docs/architecture/` 下另外 3 个 `*.md.tpl` 属 [auto]，由脚本生成 `system-overview` / `module-map` / `technical-debt`。
 
 ## OpenSpec 增量变更 [manual]
 
