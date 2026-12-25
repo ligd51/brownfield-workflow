@@ -63,10 +63,10 @@ agent_created: true
 | L0 | 直接修改 + 基础验证 | 无需 |
 | L1 | 专项 Skill + 局部测试 + 提交 | `references/stage-implement.md` |
 | L2 | 影响分析 + 增量规格 + Plan + TDD + Review | `stage-change.md` → `stage-implement.md` → `stage-deliver.md`（均在 `references/`） |
-| L3 | 影响分析 + 方案审批 + 分阶段验证 | 全部四份 `stage-*.md` |
-| L4 | 完整技术方案 + 项目级调度 + 迁移与回退计划 | 全部四份 `stage-*.md` + Workflow E |
+| L3 | 影响分析 + 方案审批 + 分阶段验证 | `stage-change.md` → `stage-implement.md` → `stage-deliver.md`（均在 `references/`） |
+| L4 | 完整技术方案 + 项目级调度 + 迁移与回退计划 | 同 L3 三份 + Workflow E |
 
-**自动路由**：4 份阶段指令只在 `references/stage-*.md`，不注册为独立 skill、不响应原始任务请求。启动检查发现接管产物缺失 → 先加载 `references/stage-onboarding.md`，完成后回到启动检查；其余按上表 Level 逐份加载，**只加载当前阶段那一份**，通过该阶段门禁后再读下一份（Progressive Disclosure），不得一次性把四份全灌进上下文，也不得跳过启动检查直接进阶段。
+**自动路由**：4 份阶段指令只在 `references/stage-*.md`，不注册为独立 skill、不响应原始任务请求。启动检查发现接管产物缺失 → 先加载 `references/stage-onboarding.md`，完成后回到启动检查；其余按上表 Level 逐份加载，**只加载当前阶段那一份**，通过该阶段门禁后再读下一份（Progressive Disclosure），不得一次性把四份全灌进上下文，也不得跳过启动检查直接进阶段。`grade_task.py --json` 的 `stage_docs` 就是上表对应的待加载顺序（不含由启动检查第 2 步单独决定的 `stage-onboarding.md` 接管分支）；每通过一份的门禁，再读 `stage_docs` 的下一项，不提前加载。
 
 ```
 python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C2 -r R2 --root "$PROJECT_ROOT" \

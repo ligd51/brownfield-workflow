@@ -61,3 +61,5 @@ AGENTS.md  CLAUDE.md  .claude/rules/*.md
 ```
 
 模板位于 `assets/`。接管完成后，后续每次开发只读取相关上下文并针对当前任务补充信息，不重新分析整个项目。
+
+**路由回环**：P03 门禁通过后**回到 `SKILL.md` 的启动检查**（重跑 `load_rules.py` 与 `grade_task.py`），再按 `stage_docs` 进入下一份阶段指令；不得从 P03 直接跳到 P04。

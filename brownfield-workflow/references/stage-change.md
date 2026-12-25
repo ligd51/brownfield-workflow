@@ -51,3 +51,5 @@ openspec/changes/<change-name>/
 补充：归档前用 `/opsx:verify` 校验实现与制品是否一致，`/opsx:update` 修订规划产物，`/opsx:apply` 执行变更任务。这三条是 `references/tooling-map.md` 中经官方文档核实的命令。
 
 **门禁**：任务清单有验收标准，且已确认 `docs/engineering/testing-baseline.md` 基线可用。
+
+**下一份**：门禁通过后加载 `references/stage-implement.md`（P07），仍只加载这一份；顺序同 `grade_task.py` 的 `stage_docs`。
