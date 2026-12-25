@@ -26,7 +26,7 @@ CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中�
 
 | 平台 | 安装 |
 |---|---|
-| Codex / OpenCode / Trae / Cursor / Claude Code | 仓库公开后 `npx skills add <owner>/<repo> --skill brownfield-workflow -y`；`-a codex`、`-a opencode` 指定单个，`-g` 装到用户级 |
+| Codex / OpenCode / Trae / Cursor / Claude Code | `npx skills add ligd51/brownfield-workflow --skill brownfield-workflow -y`；指定多个智能体用重复 `-a`（如 `-a codex -a opencode`，不要用逗号），`-g` 装到用户级 |
 | 手动复制 | Codex：`.agents/skills/` 或 `~/.agents/skills/`；OpenCode：`.opencode/skills/` 或 `~/.config/opencode/skills/`；Trae：`~/.trae/skills/`（国内版 `~/.trae-cn/skills/`） |
 | Trae / TRAE Work | 设置 › 技能与指令，上传 `brownfield-workflow-doubao.zip` |
 | 豆包开放平台 | `open.doubao.com` 控制台 → 创建技能 → 选发布范围 → 上传 `brownfield-workflow-doubao.zip` → 提交审核 |
