@@ -1,6 +1,6 @@
 # Brownfield AI Coding Skills
 
-面向历史项目的 AI Coding 工程化工作流：让每次变更可执行、可验证、可恢复。本目录可直接作为 git 仓库根上传。
+面向历史项目的 AI Coding 工程化工作流：让每次变更可执行、可验证、可恢复。仓库地址：https://github.com/ligd51/brownfield-workflow（MIT License）。
 
 ## 结构
 
@@ -22,7 +22,9 @@ CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中�
 
 ## 跨平台安装
 
-遵循开放 Agent Skills 标准（`SKILL.md` + `name`/`description`），同一个包可直接装进多数智能体。
+遵循开放 Agent Skills 标准（`SKILL.md` + `name`/`description`），同一个包可直接装进多数智能体，无需 GitHub 账号或 token。
+
+运行依赖：6 个脚本仅用 Python 标准库（建议 Python 3.9+，需 `python` 在 PATH）；`npx` / Node 只用于安装这一步。机器上没检测到智能体时，显式指定 `-a <agent>`（或 `-a '*'`）更稳。
 
 | 平台 | 安装 |
 |---|---|
