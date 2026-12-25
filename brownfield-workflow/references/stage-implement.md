@@ -1,19 +1,14 @@
----
-name: brownfield-implement
-description: 历史项目 Phase 07 隔离开发与分阶段验证。当开始按已批准的实施计划写代码，需要建立 Git Worktree 隔离环境、执行单 Task 的 TDD 闭环、运行非退化门禁、建立分阶段 Checkpoint 并在失败时停止推进或恢复时使用。也用于常规 Bug 修复与增量功能开发的执行阶段。 本 skill 由 brownfield-workflow 分级路由后进入，不单独响应原始任务请求。
-agent_created: true
----
-
 # 隔离开发与分阶段验证（P07）
 
+> 由 `brownfield-workflow` 分级路由后加载，不单独响应原始任务请求。文中路径均相对 skill 根目录；命令约定见 `SKILL.md` 的「启动检查」。
 ## 目的
 
-核心不是尽快生成代码，而是**以可控的小步迭代完成任务**。详细步骤与门禁见 `../brownfield-workflow/references/phases.md`。
+核心不是尽快生成代码，而是**以可控的小步迭代完成任务**。详细步骤与门禁见 `references/phases.md`。
 
 ## 前置
 
 - 已通过 P05/P06 门禁，且 `Level >= L1`
-- 已加载 `brownfield-workflow` 的铁律
+- 已按 `SKILL.md` 加载铁律
 - 检查 `docs/engineering/testing-baseline.md` 与 `.brownfield/baseline-v0.json`
 - 已有 `.brownfield/rules-report.json`；`conflicts` 非空时先人工确认优先级
 
@@ -40,7 +35,7 @@ python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" worktree --nam
   → 通过？ 否：定位 / 修复 / 回退    是：Git Commit → 下一任务
 ```
 
-闭环中的「检查全局工程规则」= 核对 `load_rules.py` 报告的 `loaded` / `conflicts` / `minimum_baseline`，不凭记忆；改动路径变化时用 `--paths` 重跑（见 `../brownfield-workflow/references/rules-loading.md`）。
+闭环中的「检查全局工程规则」= 核对 `load_rules.py` 报告的 `loaded` / `conflicts` / `minimum_baseline`，不凭记忆；改动路径变化时用 `--paths` 重跑（见 `references/rules-loading.md`）。
 
 确定性门禁（推荐每个 Task 执行一次）：
 
@@ -51,7 +46,7 @@ python "$BROWNFIELD_SCRIPTS/check_regression.py" \
     --after "$PROJECT_ROOT/.brownfield/baseline-vN.json" --out .brownfield/gates/vN.json
 ```
 
-`check_regression.py` 非零退出即**停止推进**，按 `brownfield-workflow` 铁律修复或恢复。
+`check_regression.py` 非零退出即**停止推进**，按 `SKILL.md` 铁律修复或恢复。
 
 ## Step 3 分阶段 Checkpoint
 
@@ -80,4 +75,4 @@ python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" restore --labe
 
 ## 门禁
 
-全部任务通过各自验收标准；`check_regression.py` 通过；无未经批准的额外修改；Checkpoint 链完整可追溯。之后进入 `brownfield-deliver`（P08）。
+全部任务通过各自验收标准；`check_regression.py` 通过；无未经批准的额外修改；Checkpoint 链完整可追溯。之后加载 `references/stage-deliver.md`（P08）。

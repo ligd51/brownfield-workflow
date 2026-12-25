@@ -89,7 +89,7 @@ python "$BROWNFIELD_SCRIPTS/load_rules.py" --root "$PROJECT_ROOT" --include-cont
 1. **最低基线立即生效**：`brownfield-workflow` 铁律 + `minimum_baseline` 七条全局工程约束。无需任何文件，不得以「项目没有规范」为由绕过。
 2. **提升风险而非降低约束**：`risk.bump = true` 时 `grade_task.py --rules-report` 自动把 R 抬到至少 **R2**，任务至少走 L2（影响分析 + 增量规格 + 门禁）。这是程序强制，不依赖 Prompt 自觉。
 3. **显式登记未知**：缺失项写入 `docs/onboarding/unknowns.md`，`--out` 报告留证。未知被记录下来，才有机会被后续澄清。
-4. **路由接管**：进入 `brownfield-onboarding` P02；先 `init_layout.py --dry-run` 预览骨架，人工确认后才生成。模板生成的 `AGENTS.md` / `CLAUDE.md` / `.claude/rules/*.md` 自带 `[待确认]` 与 `approved: false`，**不得当作已批准规范执行**；`load_rules.py` 会把它们列入 `unconfirmed`，`risk.bump` 保持 true，直到维护者核对并删除该行。这一步由程序保证，不依赖 AI 自觉。
+4. **路由接管**：加载 `references/stage-onboarding.md` 的 P02；先 `init_layout.py --dry-run` 预览骨架，人工确认后才生成。模板生成的 `AGENTS.md` / `CLAUDE.md` / `.claude/rules/*.md` 自带 `[待确认]` 与 `approved: false`，**不得当作已批准规范执行**；`load_rules.py` 会把它们列入 `unconfirmed`，`risk.bump` 保持 true，直到维护者核对并删除该行。这一步由程序保证，不依赖 AI 自觉。
 5. **只用可核查事实填充**：从 `fact_sources` 读取 CI / Lint / 测试配置、`git log` / `blame`、接口契约还原事实；无法确定的部分保持 `[待确认]`，由人确认。
 6. **门禁不降级**：基线采集、非退化判定、Checkpoint、回归验证照常执行。呼应主 skill 降级路径：工具/文档缺失降低的是自动化程度，不是工程约束等级。
 

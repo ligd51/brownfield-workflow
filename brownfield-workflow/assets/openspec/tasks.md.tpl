@@ -11,4 +11,4 @@
 | 04 | 异常处理 | TODO | 03 | 异常场景测试通过 | V3 |
 | 05 | 系统集成 | TODO | 04 | 功能验收 + 回归测试通过 | V4 |
 
-执行闭环见 `brownfield-implement`；每 Task 通过 `check_regression.py` 后才允许 `checkpoint.py commit --gate-passed`。
+执行闭环见 `references/stage-implement.md`；每 Task 通过 `check_regression.py` 后才允许 `checkpoint.py commit --gate-passed`。

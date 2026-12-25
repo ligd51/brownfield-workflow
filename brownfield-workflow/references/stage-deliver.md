@@ -1,14 +1,9 @@
----
-name: brownfield-deliver
-description: 历史项目交付与持续演进，覆盖 Phase 08 完整回归测试与质量审查、Phase 09 版本交付与规格归档、Phase 10 工程经验沉淀与体系更新。当代码开发完成需要做六级验证、独立代码审查、真实用户路径测试、全局规则自动驳回、PR/发布/OpenSpec 归档，或把本次经验沉淀为 Rules/Skills/Tests/CI 时使用。 本 skill 由 brownfield-workflow 分级路由后进入，不单独响应原始任务请求。
-agent_created: true
----
-
 # 回归、交付与经验沉淀（P08–P10）
 
+> 由 `brownfield-workflow` 分级路由后加载，不单独响应原始任务请求。文中路径均相对 skill 根目录；命令约定见 `SKILL.md` 的「启动检查」。
 ## 目的
 
-从系统层面验证本次变更是否引入新问题，并保证**代码、需求规格、项目任务与实际交付状态一致**。详细步骤与门禁见 `../brownfield-workflow/references/phases.md`。
+从系统层面验证本次变更是否引入新问题，并保证**代码、需求规格、项目任务与实际交付状态一致**。详细步骤与门禁见 `references/phases.md`。
 
 ## P08 完整回归测试与质量审查
 
@@ -24,7 +19,7 @@ python "$BROWNFIELD_SCRIPTS/check_regression.py" \
 
 3. 独立代码审查（`requesting-code-review` / `/review` / `code-review-and-quality`）。不只判断新增代码是否正确，还需检查八个方向：需求一致性、范围一致性、架构一致性、行为兼容性、接口兼容性、数据安全、测试充分性、可维护性。
 4. Web 应用执行真实用户路径测试（`/qa-only`、`/qa`、`browser-testing-with-devtools`）；按需 `performance-optimization`、`security-and-hardening`、`accessibility-engineering`。
-5. 建立**全局规则自动驳回机制**：把可自动验证的约束转成 Git Hooks / 测试 / CI 规则，配合分支保护与必需状态检查。模板见 `../brownfield-workflow/assets/ci/`。
+5. 建立**全局规则自动驳回机制**：把可自动验证的约束转成 Git Hooks / 测试 / CI 规则，配合分支保护与必需状态检查。模板见 `assets/ci/`。
 
 ```
 Agent 提交代码 → Hooks / CI 强制检查 → 违反全局约束？ 是：驳回 → 否：代码审查 → 允许合并
@@ -62,10 +57,10 @@ Skills 负责指导 AI 正确工作，确定性程序负责验证 AI 的工作�
 
 3. 形成闭环：研发出现问题 → 根因分析 → 方案验证 → `ce-compound` → 更新工程知识 → 更新 Rules/Skills/Workflow → 补充 Tests/Hooks/CI → 下一轮研发自动复用。
 
-新确认的模块约束写回 `.claude/rules/`、全局约束写回 `AGENTS.md` 后，用 `load_rules.py` 复核生效范围；下一轮启动检查才会真正读到它们（见 `../brownfield-workflow/references/rules-loading.md`）。
+新确认的模块约束写回 `.claude/rules/`、全局约束写回 `AGENTS.md` 后，用 `load_rules.py` 复核生效范围；下一轮启动检查才会真正读到它们（见 `references/rules-loading.md`）。
 
 真正有价值的经验沉淀，不只是生成更多文档，而是**减少后续重复问题的发生**。
 
 ## 门禁
 
-六级验证按风险选择且通过、独立审查无阻断项、CI 状态检查通过、规格与任务状态已同步、发布后监控与回退条件明确。完成后进入下一轮研发（回到 `brownfield-workflow` 启动检查）。
+六级验证按风险选择且通过、独立审查无阻断项、CI 状态检查通过、规格与任务状态已同步、发布后监控与回退条件明确。完成后进入下一轮研发（回到 `SKILL.md` 启动检查）。

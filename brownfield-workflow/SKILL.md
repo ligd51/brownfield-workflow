@@ -1,6 +1,6 @@
 ---
 name: brownfield-workflow
-description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更或系统迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、阶段路由、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
+description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更或系统迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
 agent_created: true
 ---
 
@@ -33,7 +33,7 @@ agent_created: true
 
 ## 启动检查（每次任务第一步）
 
-命令统一约定：`BROWNFIELD_SCRIPTS` = 本 skill 的 `scripts/` **绝对路径**，`PROJECT_ROOT` = 目标项目根绝对路径。所有脚本都用 `--root "$PROJECT_ROOT"`，不要 `cd` 进 skill 目录。安装后 5 个 skill 目录必须同级，否则相对引用失效。
+命令统一约定：`BROWNFIELD_SCRIPTS` = 本 skill 的 `scripts/` **绝对路径**，`PROJECT_ROOT` = 目标项目根绝对路径。所有脚本都用 `--root "$PROJECT_ROOT"`，不要 `cd` 进 skill 目录。本 skill 自带全部脚本、references 与模板，**单目录即可运行**，无跨 skill 依赖。
 
 1. 加载工程规范（确定性发现，不靠 Prompt）：
 
@@ -43,7 +43,7 @@ agent_created: true
 
    启动阶段**不带 `--paths`**（此时还不知道改动范围，先全量盘点）；P05 确定改动范围后用 `--paths <实际改动文件>` 重跑。报告列出 L3 项目级 `AGENTS.md`/`CLAUDE.md` 与 L2 目录级 rules（`order` 越大越具体，冲突时优先），并带 `schema`/`fingerprint`/`project_files` 供分级脚本自校验。只读 `loaded` 中与本次任务相关的文件；`conflicts` 非空先人工确认优先级，不静默合并，确认后以 `grade_task.py --ack-conflicts` 持久化到 `.brownfield/rule-priority.json`（同一冲突集不再重复询问，规则文件一改自动失效）。`--root` 为 monorepo 子包时自动继承仓库根规范（`inherited: true`，`path` 形如 `../../AGENTS.md`）；`repo_rule_dirs` 列出的仓库根 rules 不自动加载，需人工读取。**规范不存在或只有未确认骨架时按 `references/rules-loading.md` 第 5 节降级**：铁律 + 七条最低基线立即生效、缺失登记 `unknowns.md`、骨架标 `[待确认]`、门禁不降级，绝不臆造规范。
 2. 检查接管产物是否存在：`docs/onboarding/`、`docs/architecture/`、`docs/engineering/testing-baseline.md`。
-   - 缺失 → 路由到 `brownfield-onboarding`（Phase 01–03），完成后再继续。
+   - 缺失 → 自动加载 `references/stage-onboarding.md`（P01–P03）完成只读接管，完成后回到启动检查再继续。
    - 存在 → 只读取与本次任务相关的上下文，不重新分析整个仓库。
 3. 计算研发约束等级并确定流程路由（`--rules-report` **必填**，程序会重算指纹校验报告，伪造/过期/跨项目一律拒绝）：
 
@@ -58,13 +58,15 @@ agent_created: true
 
 复杂度 C0–C4 与风险 R0–R4 为两个独立维度，`Level = max(Complexity, Risk)`。完整定义见 `references/grading-and-routing.md`，工具映射见 `references/tooling-map.md`。注意：本表 `L0–L4` 是流程等级；三层工程规范的 `L1–L3`、六级验证的 `L1–L6` 是另两套独立编号，勿混。
 
-| Level | 流程 | 阶段 skill |
+| Level | 流程 | 自动加载的阶段指令 |
 |---|---|---|
 | L0 | 直接修改 + 基础验证 | 无需 |
-| L1 | 专项 Skill + 局部测试 + 提交 | `brownfield-implement` |
-| L2 | 影响分析 + 增量规格 + Plan + TDD + Review | `brownfield-change` → `brownfield-implement` → `brownfield-deliver` |
-| L3 | 影响分析 + 方案审批 + 分阶段验证 | 全部四个阶段 skill |
-| L4 | 完整技术方案 + 项目级调度 + 迁移与回退计划 | 全部四个阶段 skill + Workflow E |
+| L1 | 专项 Skill + 局部测试 + 提交 | `references/stage-implement.md` |
+| L2 | 影响分析 + 增量规格 + Plan + TDD + Review | `stage-change.md` → `stage-implement.md` → `stage-deliver.md`（均在 `references/`） |
+| L3 | 影响分析 + 方案审批 + 分阶段验证 | 全部四份 `stage-*.md` |
+| L4 | 完整技术方案 + 项目级调度 + 迁移与回退计划 | 全部四份 `stage-*.md` + Workflow E |
+
+**自动路由**：4 份阶段指令只在 `references/stage-*.md`，不注册为独立 skill、不响应原始任务请求。启动检查发现接管产物缺失 → 先加载 `references/stage-onboarding.md`，完成后回到启动检查；其余按上表 Level 逐份加载，**只加载当前阶段那一份**，通过该阶段门禁后再读下一份（Progressive Disclosure），不得一次性把四份全灌进上下文，也不得跳过启动检查直接进阶段。
 
 ```
 python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C2 -r R2 --root "$PROJECT_ROOT" \
@@ -77,17 +79,17 @@ L2 及以上必须按 `references/grading-and-routing.md` 中的专项 Workflow�
 
 ## 三条主线 / 十个阶段
 
-| 主线 | 阶段 | 入口 skill |
+| 主线 | 阶段 | 阶段指令 |
 |---|---|---|
-| A 初始化与接管（首次执行，后续按需更新） | P01 代码库扫描与项目理解、P02 架构还原与工程上下文、P03 测试基线与质量门禁 | `brownfield-onboarding` |
-| B 增量研发（每次任务循环） | P04 需求理解与任务分级、P05 变更影响分析与技术方案、P06 增量规格与实施计划、P07 隔离开发与分阶段验证 | `brownfield-change`、`brownfield-implement` |
-| C 交付与持续演进 | P08 完整回归与质量审查、P09 版本交付与规格归档、P10 工程经验沉淀与体系更新 | `brownfield-deliver` |
+| A 初始化与接管（首次执行，后续按需更新） | P01 代码库扫描与项目理解、P02 架构还原与工程上下文、P03 测试基线与质量门禁 | `references/stage-onboarding.md` |
+| B 增量研发（每次任务循环） | P04 需求理解与任务分级、P05 变更影响分析与技术方案、P06 增量规格与实施计划、P07 隔离开发与分阶段验证 | `references/stage-change.md`、`references/stage-implement.md` |
+| C 交付与持续演进 | P08 完整回归与质量审查、P09 版本交付与规格归档、P10 工程经验沉淀与体系更新 | `references/stage-deliver.md` |
 
 每阶段的目标、步骤、交付产物与**阶段门禁**见 `references/phases.md`。门禁未通过不得进入下一阶段。
 
-## 确定性能力（本 skill 的 scripts，其他阶段 skill 共用）
+## 确定性能力（`scripts/`）
 
-采用单一事实源：所有脚本、references 与模板集中在 `brownfield-workflow`，阶段 skill 通过同级目录 `../brownfield-workflow/{scripts,references,assets}/` 引用，避免重复维护与漂移。
+采用单一事实源：脚本、references 与模板全部集中在本 skill 一个目录内，阶段指令只作为 `references/stage-*.md` 由本 SKILL.md 路由加载，无跨 skill 相对引用、无重复副本。
 
 | 脚本 | 作用 | 典型时机 |
 |---|---|---|
@@ -128,6 +130,10 @@ capture_baseline.py --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
 - `references/tooling-map.md` — 开源项目 / 命令 / Skill 能力映射（含已验证的 OpenSpec 命令集）
 - `references/constraints.md` — 三层规范、全局约束、反模式与踩坑提示
 - `references/rules-loading.md` — 规范加载协议与规范缺失时的降级策略
+- `references/stage-onboarding.md` — P01–P03 首次接管（只分析，不改业务代码）
+- `references/stage-change.md` — P04–P06 分级、影响分析、增量规格
+- `references/stage-implement.md` — P07 隔离开发、门禁与 Checkpoint
+- `references/stage-deliver.md` — P08–P10 验证、交付与经验沉淀
 - `assets/` — 全部文档、规范、OpenSpec 变更、CI 工作流模板
 
 ## 降级路径

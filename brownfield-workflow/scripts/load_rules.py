@@ -77,7 +77,7 @@ MINIMUM_BASELINE = [
 FALLBACK_ACTIONS = [
     "立即生效：brownfield-workflow 铁律 + 本报告的 minimum_baseline（无需任何文件，不得以「没有规范」为由放宽）",
     "留证：--out .brownfield/rules-report.json，并把缺失项记入 docs/onboarding/unknowns.md",
-    "路由 brownfield-onboarding P02；先用 init_layout.py --dry-run 预览骨架，人工确认后再生成",
+    "加载 references/stage-onboarding.md 的 P02；先用 init_layout.py --dry-run 预览骨架，人工确认后再生成",
     "生成的 AGENTS.md / CLAUDE.md / .claude/rules/*.md 一律标注 [待确认]，不得当作已批准规范执行",
     "用 grade_task.py --rules-report <报告> 自动抬高风险等级，至少走 L2 影响分析",
     "只从 fact_sources 读取可核查事实（CI/Lint/测试配置），不凭 README 或目录名臆造约束",

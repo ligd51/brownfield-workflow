@@ -42,25 +42,27 @@ ROUTES = {
     0: {
         "level": "L0",
         "flow": "直接修改 + 基础验证",
-        "skills": [],
+        "stage_docs": [],
         "artifacts": ["基础验证记录"],
     },
     1: {
         "level": "L1",
         "flow": "专项 Skill + 局部测试 + 提交",
-        "skills": ["brownfield-implement"],
+        "stage_docs": ["references/stage-implement.md"],
         "artifacts": ["局部测试", "原子提交"],
     },
     2: {
         "level": "L2",
         "flow": "OpenSpec + Plan + TDD + Review",
-        "skills": ["brownfield-change", "brownfield-implement", "brownfield-deliver"],
+        "stage_docs": ["references/stage-change.md", "references/stage-implement.md",
+                       "references/stage-deliver.md"],
         "artifacts": ["增量规格", "实施计划", "独立代码审查"],
     },
     3: {
         "level": "L3",
         "flow": "影响分析 + 方案审批 + 分阶段验证",
-        "skills": ["brownfield-change", "brownfield-implement", "brownfield-deliver"],
+        "stage_docs": ["references/stage-change.md", "references/stage-implement.md",
+                       "references/stage-deliver.md"],
         "artifacts": [
             "change-impact.md",
             "technical-design.md",
@@ -72,7 +74,8 @@ ROUTES = {
     4: {
         "level": "L4",
         "flow": "完整技术方案 + 项目级调度 + 迁移与回退计划",
-        "skills": ["brownfield-change", "brownfield-implement", "brownfield-deliver"],
+        "stage_docs": ["references/stage-change.md", "references/stage-implement.md",
+                       "references/stage-deliver.md"],
         "artifacts": [
             "L3 全部产物",
             "迁移与兼容性方案",
@@ -246,7 +249,7 @@ def main() -> int:
           f"{result['risk']} ({result['risk_desc']})")
     print(f"Level = max(C, R) = {result['level']}  [driven by {result['driven_by']}]")
     print(f"Flow    : {result['flow']}")
-    print(f"Skills  : {', '.join(result['skills']) or '(none)'}")
+    print(f"Stages  : {', '.join(result['stage_docs']) or '(none)'}")
     print(f"Artifacts: {', '.join(result['artifacts'])}")
     print(f"Rules   : report {result['rules_report']['fingerprint']} validated against {root}")
     if adjustment:

@@ -16,9 +16,9 @@
 
 ## 工作流路由
 
-- 首次接管：`brownfield-onboarding`（P01–P03）。
+- 首次接管：加载 `references/stage-onboarding.md`（P01–P03）。
 - 新任务先分级：`Level = max(Complexity, Risk)`，再按 L0–L4 选择流程。
-- L2+ 走 `brownfield-change` → `brownfield-implement` → `brownfield-deliver`。
+- L2+ 依次加载 `references/stage-change.md` → `references/stage-implement.md` → `references/stage-deliver.md`。
 - 同一任务只允许一个主执行编排器；OpenSpec 只管理需求规格与变更记录。
 
 ## 上下文位置
