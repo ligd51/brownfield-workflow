@@ -20,9 +20,17 @@ brownfield-deliver/      P08–P10 验证、交付、沉淀
 
 ## 安装
 
-复制到 `~/.workbuddy/skills/`（用户级）或目标项目的 `.workbuddy/skills/`（项目级）。**5 个目录必须同级**：阶段 skill 通过 `../brownfield-workflow/` 引用共享资源，单独复制某一个会失效。
+复制到 `~/.workbuddy/skills/`（用户级）或目标项目的 `.workbuddy/skills/`（项目级）；也可在「专家·技能·连接器 → 技能 → 添加技能 → 上传技能」逐个导入每个 skill 的 zip。**5 个目录必须同级**：阶段 skill 通过 `../brownfield-workflow/` 引用共享资源，单独复制某一个会失效。
 
 CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中两处 `TODO`（默认 `exit 1`）。
+
+## 使用
+
+在输入框输入 `/` 选择 `brownfield-workflow`（**唯一入口**），随后填写自然语言需求和项目路径；也可直接描述需求，由 `description` 自动匹配触发。4 个阶段 skill 由主入口分级路由，不单独选择。
+
+例：`/brownfield-workflow 接管 D:/code/legacy-shop 这个存量工程，先做只读盘点与基线，不改业务代码`
+
+生效标志：AI 先跑启动检查（`load_rules.py` 生成 `.brownfield/rules-report.json` → `grade_task.py --rules-report`），再按 Level 路由阶段。没有这一步说明技能未启用，去技能页「已安装」检查开关。
 
 ## 命令约定
 
