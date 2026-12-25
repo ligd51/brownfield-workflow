@@ -37,7 +37,7 @@ Skills 负责指导 AI 正确工作，确定性程序负责验证 AI 的工作�
 
 能力：`/gstack-ship`、`git-workflow-and-versioning`、`shipping-and-launch`、`ci-cd-and-automation`、`observability-and-instrumentation`、`/opsx:sync`、`/opsx:archive`、`set_task_status`。
 
-生产环境还需关注发布后错误率、业务成功率、响应延迟与回退触发条件。**不能仅凭 AI 宣称任务完成，就认为软件已成功交付。**
+生产环境还需关注发布后错误率、业务成功率、响应延迟与回退触发条件。**不能仅凭 AI 宣称任务完成，就认为软件已成功交付。** DB / 配置 / 契约类变更的发布后验证与观察期口径见 `references/database-changes.md` §5 与 `references/critical-engineering.md` §4；观察期未满不得进入清理/收缩阶段。
 
 ## P10 工程经验沉淀与体系更新
 

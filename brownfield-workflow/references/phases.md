@@ -76,7 +76,7 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 
 普通任务只使用相关专项 Skills；跨模块或高风险任务需 `/plan-eng-review` 完整技术评审并明确回归与回退方案。
 
-产物：`change-impact.md`、`technical-design.md`、`regression-plan.md`、`rollback-plan.md`（也可统一写入 OpenSpec `design.md`）。
+产物：`change-impact.md`、`technical-design.md`、`regression-plan.md`、`rollback-plan.md`（也可统一写入 OpenSpec `design.md`）；涉及 schema/SQL/索引/字段增删/数据回填时另出 `db-change-plan.md`（见 `references/database-changes.md`），并填实 `rollback-plan.md` 的数据回退项。配置与开关、契约兼容与弃用、并发幂等与缓存一致性、可观测性、依赖供应链、时间/编码/精度语义按 `references/critical-engineering.md` 补进十维影响与回归计划；两者均为按需加载，不新增阶段或脚本。
 
 门禁：变更范围、接口兼容性、核心风险和验证方式明确后才进入正式实施。
 
@@ -100,7 +100,7 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - `using-git-worktrees` + `git-workflow-and-versioning` 建立隔离环境。
 - 单 Task 执行闭环：读取任务与验收标准 → 确认现有实现与测试基线 → 建立 Worktree/Checkpoint → 编写或补充测试 → 最小必要修改 → 运行新增功能测试 → 运行相关回归测试 → 检查全局工程规则 → 通过则 Git Commit 进入下一任务，否则定位/修复/回退。
 - 分阶段 Checkpoint：V0 原始版本 → V1 接口与数据结构 → V2 核心逻辑 → V3 模块集成（失败则停止推进，修复或恢复 V2）。
-  - 踩坑：Git 只能恢复代码；数据库迁移、生产数据、外部系统状态需独立备份、隔离环境与回退机制。
+  - 踩坑：Git 只能恢复代码；数据库迁移、生产数据、外部系统状态需独立备份、隔离环境与回退机制。结构/回填/切读/清理拆成独立 Task，按 expand → migrate → contract 分步发布；DB 门禁（数据对账、执行计划前后对比、回退脚本演练）见 `references/database-changes.md` §5，不得以代码门禁结果代替。
 - 长周期任务用 GSD Core（`gsd-discuss-phase` / `gsd-plan-phase` / `gsd-execute-phase` / Verify Phase / Ship Phase）。**同一任务只允许一个主执行编排器。**
 
 门禁：全部 Task 通过验收标准、非退化门禁通过、Checkpoint 链完整。
@@ -118,7 +118,7 @@ Existing Codebase → 项目扫描与理解 → 架构还原与上下文建设 �
 - 真实用户路径测试：`/qa-only`、`/qa`、`browser-testing-with-devtools`；专项按需 `performance-optimization`、`security-and-hardening`、`accessibility-engineering`。
 - 全局规则自动驳回：Hooks/CI 强制检查 → 违反则驳回 → 否则进入代码审查与合并；配合 GitHub 分支保护与必需状态检查。
 
-门禁：按风险选择的验证层级全部通过；独立审查无阻断项；CI 状态检查通过。
+门禁：按风险选择的验证层级全部通过；独立审查无阻断项；CI 状态检查通过。DB / 配置 / 契约类变更还需完成数据对账、执行计划回归对比、发布后指标观察与回退阈值核对（见 `references/database-changes.md` §5、`references/critical-engineering.md` §4）。
 
 ### P09 版本交付与规格归档（DELIVERY & ARCHIVE）
 

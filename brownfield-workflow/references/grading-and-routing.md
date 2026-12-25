@@ -38,6 +38,8 @@
 
 **Level = max(Complexity, Risk)**。例：修改一行数据库迁移代码，实现复杂度低但风险高，仍需严格研发约束。
 
+**专项风险判定口径**：涉及数据库 schema / 字段增删 / 索引 / 数据回填 / 迁移脚本的任务，P04 判 **R3 起步**；大表在线 DDL、删字段、跨服务数据迁移判 **R4**，即使实现复杂度低也不得降为 L0/L1（详见 `references/database-changes.md`）。`grade_task.py` 不自动识别 schema 变更，只按 `-c/-r` 与规范报告自校验/抬 ≥R2，因此必须显式传 `-r R3` / `-r R4` 并把 `--json` 证据路径记入 `docs/change/db-change-plan.md`；否则会落到 L2，缺少 `technical-design` / `rollback-plan` 等产物。配置与开关、契约兼容、并发幂等等非数据库关键约束的判定见 `references/critical-engineering.md`。
+
 「分级机制」是自定义的工程治理方案，不是某个开源项目的原生标准；价值在于同时避免简单任务过度工程化与复杂任务缺少必要约束。用 `scripts/grade_task.py` 计算，避免人工判断漂移。
 
 ## 3. Level → 流程

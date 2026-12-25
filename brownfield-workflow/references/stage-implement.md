@@ -65,7 +65,7 @@ python "$BROWNFIELD_SCRIPTS/checkpoint.py" --root "$PROJECT_ROOT" restore --labe
 
 即使后续出现严重问题，也保留前面已验证通过的成果。
 
-**踩坑**：Git 版本管理只能恢复代码。数据库迁移、生产数据修改、外部系统状态变化，需要独立的数据备份、隔离环境和回退机制；`restore` 前必须确认这些状态不会因此失配。
+**踩坑**：Git 版本管理只能恢复代码。数据库迁移、生产数据修改、外部系统状态变化，需要独立的数据备份、隔离环境和回退机制；`restore` 前必须确认这些状态不会因此失配。涉及 schema / 索引 / 回填的每个 Task，按 `references/database-changes.md` §5 的门禁清单额外做数据对账（行数/空值率/校验和、双写对账）与执行计划前后对比；`check_regression.py` 通过**不能代替** DB 门禁。发布顺序遵循 expand → migrate → contract，迁移脚本先于依赖它的代码发布，清理旧结构放到观察期之后。
 
 ## Step 4 能力组合与编排器约束
 

@@ -28,6 +28,7 @@ python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C1 -r R3 --root "$PROJECT_ROOT" \
 1. 用 `/opsx:explore` 探索需求与现有实现；用 `improve-codebase-architecture` 分析架构边界与依赖、`api-and-interface-design` 分析接口兼容性、`deprecation-and-migration` 设计迁移兼容、`security-and-hardening` / `performance-optimization` 分析专项影响、`doubt-driven-development` 验证关键结论。
 2. L3/L4 需 `/plan-eng-review` 完整技术评审，并明确回归测试与回退方案。
 3. 产出 `change-impact.md`、`technical-design.md`、`regression-plan.md`、`rollback-plan.md`；也可统一写入 OpenSpec 的 `design.md` 以避免重复文档。
+4. **专项按需加载**：涉及新建表、字段增删/改类型、索引、SQL 改写、数据回填或迁移脚本时，读 `references/database-changes.md` 并产出 `docs/change/db-change-plan.md`（模板 `assets/docs/change/db-change-plan.md.tpl`），同时填实 `rollback-plan.md` 的数据库回退项；涉及配置与特性开关、契约兼容与弃用、并发幂等与缓存一致性、可观测性、依赖供应链、时间/编码/精度语义时读 `references/critical-engineering.md`，把相关项补进十维影响与 `regression-plan.md`。二者不改变 `stage_docs` 顺序、Level 分级，也不新增阶段或脚本。
 
 **门禁**：变更范围、接口兼容性、核心风险与验证方式明确后才进入实施。
 

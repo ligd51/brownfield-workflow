@@ -1,6 +1,6 @@
 ---
 name: brownfield-workflow
-description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更或系统迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
+description: 面向历史项目（Brownfield）的 AI Coding 工程化工作流总入口，单包自带全部阶段指令与确定性脚本。当需要在已有代码仓库上做需求开发、Bug 修复、重构、性能优化、接口变更、系统迁移，或新建表、历史表增删字段、索引与 SQL 优化、数据回填迁移，需要先理解存量系统、控制变更影响、防止功能退化并可恢复时使用。负责任务分级、按 Level 自动路由 P01–P10 阶段指令、质量门禁与 Checkpoint 管理；也用于首次接管历史项目或建立非退化研发体系。
 metadata:
   display_name: Brownfield 研发工作流
   display_description: 面向历史项目的 AI Coding 工程化工作流总入口：任务分级、按 Level 自动路由阶段指令、规范加载、非退化基线与门禁、Checkpoint 恢复。
@@ -21,6 +21,7 @@ agent_created: true
 - 在已有代码库上收到新需求、Bug、重构、性能优化、接口变更、迁移任务
 - 需要判断「该走完整流程还是轻量流程」
 - 需要阻止 AI 破坏公共 API、核心架构、既有安全约束或已有功能
+- 需要新建表、给历史表增删字段、加/删索引、数据回填或改写慢查询 SQL
 
 不适用于全新项目从零搭建（Greenfield）。
 
@@ -80,6 +81,8 @@ python "$BROWNFIELD_SCRIPTS/grade_task.py" -c C1 -r R3 --root "$PROJECT_ROOT" \
 
 L2 及以上必须按 `references/grading-and-routing.md` 中的专项 Workflow（A–E）选择能力组合，不得每次重新生成 PRD、架构文档和完整实施计划。
 
+**专项加载（按需，不改上面的阶段顺序）**：涉及数据库/SQL/索引/字段增删/数据迁移时，在 P05 加载 `references/database-changes.md`；当配置与特性开关、契约兼容与弃用、并发幂等与缓存一致性、可观测性与回退阈值、依赖供应链、时间/编码/精度语义**构成本次变更的主要风险或需要专项评审**时，加载 `references/critical-engineering.md` 的相关小节。二者都是 Progressive Disclosure 的按需规范：**按当前 Task 相关性择一或只读相关小节，不得一次性把两份全灌进上下文**，不改变 `stage_docs`、Level 分级，也不新增阶段或脚本。
+
 ## 三条主线 / 十个阶段
 
 | 主线 | 阶段 | 阶段指令 |
@@ -133,6 +136,8 @@ capture_baseline.py --root "$PROJECT_ROOT" --out .brownfield/baseline-v0.json
 - `references/tooling-map.md` — 开源项目 / 命令 / Skill 能力映射（含已验证的 OpenSpec 命令集）
 - `references/constraints.md` — 三层规范、全局约束、反模式与踩坑提示
 - `references/rules-loading.md` — 规范加载协议与规范缺失时的降级策略
+- `references/database-changes.md` — 新建表、历史表增删字段、索引/SQL 优化、迁移与回退、DB 门禁
+- `references/critical-engineering.md` — 配置/开关、契约兼容、并发幂等、缓存一致性、可观测性、依赖供应链、数据语义
 - `references/stage-onboarding.md` — P01–P03 首次接管（只分析，不改业务代码）
 - `references/stage-change.md` — P04–P06 分级、影响分析、增量规格
 - `references/stage-implement.md` — P07 隔离开发、门禁与 Checkpoint

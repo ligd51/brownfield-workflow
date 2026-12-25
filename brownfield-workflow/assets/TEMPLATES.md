@@ -13,7 +13,7 @@
 
 `rules/*.md.tpl` 默认不带 frontmatter `paths`：`load_rules.py` 会将其视为 `alwaysApply`（全仓生效）。项目确认模块实际路径后，可在生成的文件头部补 `---` / `paths: [src/xxx/**]` 块，之后才会按 `--paths` 过滤加载；未确认前不要猜路径。
 
-`AGENTS.md.tpl`、`CLAUDE.md.tpl`、`rules/*.tpl` 均带 `[待确认]` / `approved: false` 标记：`load_rules.py` 会列入 `unconfirmed`，在维护者核对并删除该行前不计入已批准规范，`risk.bump` 保持 true。`config.example.json` 的 `checks` 默认为空，`capture_baseline.py` 会自动探测常见构建/测试命令（`package.json`、`pyproject.toml`、`go.mod`、`Cargo.toml`、`Makefile`、`pom.xml`、`build.gradle*`、`*.sln`/`*.csproj`、`manage.py`、`mix.exs`；探测到的命令不可用记为 `unknown`，无任何探测结果则拒绝生成空基线）；确认项目实际命令后再填入 `checks`（不要在模板里硬编码 npm 命令，否则非 Node 项目会生成无效基线）；失败用例格式非默认覆盖时（如自定义脚本、老式日志格式）在对应 check 里配 `failure_pattern`（捕获组只取稳定标识，如测试名或 `文件:行`，不要带时间/耗时）。规则 `conflicts` 的人工确认会写入 `.brownfield/rule-priority.json`，应与本文件一并提交。
+`AGENTS.md.tpl`、`CLAUDE.md.tpl` 生成的**项目级文件**带 `[待确认]` / `approved: false` 时，`load_rules.py` 会列入 `unconfirmed`，在维护者核对并删除该行前不计入已批准规范，`risk.bump` 保持 true；`rules/*.tpl` 的同类标记只用于提示维护者核对，L2 目录级规则不参与 `unconfirmed` 判定（`load_rules.py` 只对项目级文件与祖先继承规范做该判定）。`config.example.json` 的 `checks` 默认为空，`capture_baseline.py` 会自动探测常见构建/测试命令（`package.json`、`pyproject.toml`、`go.mod`、`Cargo.toml`、`Makefile`、`pom.xml`、`build.gradle*`、`*.sln`/`*.csproj`、`manage.py`、`mix.exs`；探测到的命令不可用记为 `unknown`，无任何探测结果则拒绝生成空基线）；确认项目实际命令后再填入 `checks`（不要在模板里硬编码 npm 命令，否则非 Node 项目会生成无效基线）；失败用例格式非默认覆盖时（如自定义脚本、老式日志格式）在对应 check 里配 `failure_pattern`（捕获组只取稳定标识，如测试名或 `文件:行`，不要带时间/耗时）。规则 `conflicts` 的人工确认会写入 `.brownfield/rule-priority.json`，应与本文件一并提交。
 
 ## 接管与架构 [auto]
 
@@ -25,7 +25,7 @@
 
 ## 变更分析 [auto]
 
-`docs/change/*.md.tpl`（4 个）→ P05 产物：change-impact / technical-design / regression-plan / rollback-plan。
+`docs/change/*.md.tpl`（5 个）→ P05 产物：change-impact / technical-design / regression-plan / rollback-plan / db-change-plan。最后一个在涉及数据库、字段、索引、回填、迁移或 SQL 改写时填写，规范见 `references/database-changes.md`；它不是规范文件，`load_rules.py` 不会加载它。
 
 ## OpenSpec 增量变更 [manual]
 

@@ -53,6 +53,10 @@
 | 删除/跳过测试让 CI 变绿 | 掩盖退化 | 修复实现或回退 |
 | 依赖 Prompt 约束可执行规则 | 约束可被绕过 | Hooks / CI / Lint |
 | 认为 Git 能恢复一切 | 数据与外部状态失配 | 独立数据备份、隔离环境、回退机制 |
+| 直接 `DROP COLUMN` / 未确认 instant 条件就在大表 `ADD ... NOT NULL` | 旧版本报错、历史数据不可逆丢失、可能重写表与长锁 | expand → migrate → contract，分批回填与副本演练（见 `references/database-changes.md` §3.1） |
+| 没看 `EXPLAIN` / 性能基线就加索引或改 SQL | 写放大、优化器选错、伪优化 | 执行计划与耗时前后对比 + 观察期 |
+| 迁移脚本与代码同一发布单元 / 只备份不验证恢复 | 灰度期双向不兼容、回退时才发现备份不可用 | 发布顺序解耦、隔离环境演练恢复 |
+| 配置、开关、依赖版本顺带变更 | 回滚只回代码、范围失控 | 单独 Task，纳入十维影响与回退计划（见 `references/critical-engineering.md`） |
 | 靠 AI 主观判断「变快了」 | 伪优化 | 可比较的 Benchmark 基线 |
 | 凭 AI 宣称完成就交付 | 规格与实现漂移 | 六级验证 + 独立审查 + `/opsx:verify` |
 | 经验沉淀只写文档 | 同样问题反复发生 | 优先落到 Tests / Hooks / CI / Rules / Skills |

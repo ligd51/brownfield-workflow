@@ -62,6 +62,7 @@ FILES = {
     "docs/change/technical-design.md": "docs/change/technical-design.md.tpl",
     "docs/change/regression-plan.md": "docs/change/regression-plan.md.tpl",
     "docs/change/rollback-plan.md": "docs/change/rollback-plan.md.tpl",
+    "docs/change/db-change-plan.md": "docs/change/db-change-plan.md.tpl",
     ".github/workflows/ci.yml": "ci/ci.yml.tpl",
     ".github/workflows/regression.yml": "ci/regression.yml.tpl",
 }

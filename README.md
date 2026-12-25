@@ -5,14 +5,14 @@
 ## 结构
 
 ```
-brownfield-workflow/     唯一入口（单 skill 包），48 文件
+brownfield-workflow/     唯一入口（单 skill 包），51 文件
 ├── SKILL.md            铁律、启动检查、分级路由、自动加载阶段指令、降级路径
-├── references/         9 份（5 份细节文档 + 4 份阶段指令 stage-*.md）
+├── references/         11 份（7 份细节文档 + 4 份阶段指令 stage-*.md）
 ├── scripts/            6 个确定性脚本
-└── assets/             32 个模板（规范/文档/OpenSpec/CI）
+└── assets/             33 个模板（规范/文档/OpenSpec/CI）
 ```
 
-48 个 skill 文件 = 1 × `SKILL.md` + 9 references + 6 scripts + 32 assets。P01–P10 的 4 份阶段指令作为 `references/stage-*.md` 由主入口自动路由，**不是独立 skill**。
+51 个 skill 文件 = 1 × `SKILL.md` + 11 references + 6 scripts + 33 assets。P01–P10 的 4 份阶段指令作为 `references/stage-*.md` 由主入口自动路由，**不是独立 skill**。按需加载的两份专项规范：`references/database-changes.md`（新建表、字段增删、索引/SQL、迁移与 DB 门禁）与 `references/critical-engineering.md`（配置/开关、契约兼容、并发幂等、可观测性、依赖供应链）。
 
 ## 安装
 
@@ -53,7 +53,7 @@ CI 需要项目级副本随仓库落地，并首次替换 `assets/ci/*.tpl` 中�
 |---|---|---|
 | `load_rules.py` | 发现 L3/L2 规范、`--paths` 过滤、继承去重、冲突、带指纹的报告 | 0 / 2 |
 | `grade_task.py` | 算 `Level=max(C,R)`；`--rules-report` 必填并重算自校验；无已批准规范抬到 ≥R2 | 0 / 2 |
-| `init_layout.py` | 幂等生成 19 目录 + 27 模板，不覆盖已有文件，支持 `--dry-run` | 0 / 2 |
+| `init_layout.py` | 幂等生成 19 目录 + 28 模板，不覆盖已有文件，支持 `--dry-run` | 0 / 2 |
 | `capture_baseline.py` | 采集结构化基线，自动探测多语言命令，稳定化输出摘要 | 0 / 2 |
 | `check_regression.py` | 比对失败用例/错误位置/指标容差，`--out` 产出 gate 证据 | **0 通过 / 1 退化 / 2 错误** |
 | `checkpoint.py` | `worktree` / `commit` / `list` / `restore`；`--gate-passed` 必配 `--gate-evidence` | 0 / 1 / 2 |
